@@ -1,6 +1,6 @@
 # Architecture — CDP-XA7ES
 
-Structural spec: file layout, build strategy, server routes, and data contracts. For visual/component specs (tokens, layout, meter behavior, controls), see `cdp-xa7es-prompt.md`. For conventions and process, see `ai-context.md`.
+Structural spec: file layout, build strategy, server routes, and data contracts. For visual/component specs (tokens, layout, meter behavior, controls), see `cdp-xa7es-prompt.md`. For conventions and open work, see `AGENTS.md`.
 
 This is a **SvelteKit** project (Svelte 5, runes mode forced project-wide — see `vite.config.ts`). Earlier drafts of this doc described a vanilla-TS/Vite structure; that was written before the SvelteKit scaffold landed and has been superseded by this version. Everything below reflects the actual repo.
 
@@ -54,9 +54,10 @@ sony-cd-player/
 │   ├── prd.md
 │   ├── architecture.md
 │   └── changelog.md
-├── ai-context.md                   # conventions + build order (root)
+├── AGENTS.md                       # instructions, conventions and open work
 ├── cdp-xa7es-prompt.md             # visual/behavioral spec (root)
-├── CLAUDE.md                       # session index
+├── CLAUDE.md                       # imports AGENTS.md
+├── scripts/check.sh                # every check a PR needs
 ├── src/
 │   ├── app.html
 │   ├── app.d.ts

@@ -46,12 +46,7 @@ Still open:
 
 ## Current status
 
-Phases 1–7 (chassis through dual build) and the Vercel deploy are done. Remaining craft work, tracked in `docs/changelog.md`:
-
-- Phase B — materials / finish
-- Phase D — distinct play / pause handlers and rotary drag
-- Phase E — tray loading surface (track list is a temporary panel below the chassis)
-- Portfolio screenshot of the live meter
+Phases 1–7, phase B and the Vercel deploy are done. What is pending is listed in `AGENTS.md`, under Open work.
 
 ---
 
@@ -75,7 +70,7 @@ Original plan: a **six-week artifact** at sustainable pace (≈10 hrs/week, Verc
 - Phase 6 (queue/search/dual build): 1–1.5 weeks
 - Testing, screenshots, portfolio write-up: 1 week
 
-Phases 1–7 and the production deploy shipped. Remaining work is the faceplate craft pass and the portfolio screenshot listed under Current status — not a new calendar.
+Phases 1–7 and the production deploy shipped. Remaining work is the open work in `AGENTS.md` — not a new calendar.
 
 If the CORS gate (Phase 4) had dragged, that would have been a sign the proxy architecture was more complex than expected. It cleared; the meter is live.
 

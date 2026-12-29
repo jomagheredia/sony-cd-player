@@ -1,24 +1,56 @@
-# AGENTS.md
+# CDP-XA7ES
 
-Project-specific guidance for agents working in this repo. For architecture, conventions, and design specs, start with `CLAUDE.md` (session index) and the docs it points to (`ai-context.md`, `docs/architecture.md`, `cdp-xa7es-prompt.md`).
+A browser front panel for the Sony CDP-XA7ES, a 1995 Japanese CD transport. It streams public-domain audio from the Internet Archive, and its signature is a segmented amber peak meter driven by real audio data. It is a portfolio piece: the meter is an instrument, not decoration.
 
-## Cursor Cloud specific instructions
+This is the only instructions file. `CLAUDE.md` imports it, because Claude Code ignores `AGENTS.md` when both exist.
 
-This is a single SvelteKit (Svelte 5, runes) app — the browser front panel for the "Sony CDP-XA7ES" tribute music player. There is no separate backend or database; the only server-side code is three SvelteKit endpoints under `src/routes/api/{resolve,search,stream}/+server.ts`, which proxy the public Internet Archive (`archive.org`). On Vercel these become serverless functions; in local `vite dev` they run inside the dev server.
+## Read only what the task needs
 
-### Running / building / checking
+| Task                                              | Read                                                 |
+| ------------------------------------------------- | ---------------------------------------------------- |
+| Look, layout, controls, tokens, shortcuts         | The matching section of `cdp-xa7es-prompt.md`        |
+| Files, routes, audio graph, builds, state machine | `docs/architecture.md`                               |
+| New visual direction, or a design review          | `.impeccable.md`                                     |
+| Scope or priorities                               | `docs/prd.md`                                        |
+| Why something was built this way                  | `docs/changelog.md` (search it; don't read it whole) |
 
-Standard scripts live in `package.json` — use them directly:
+## Open work
 
-- `npm run dev` — dev server on `http://localhost:5173` (single service; nothing else needs to run).
-- `npm run build` — deployed/Vercel target (`adapter-vercel`, real analyser via `/api/*`).
-- `npm run build:artifact` — single-file portfolio build to `build-artifact/index.html` (`adapter-static`, calls archive.org directly with `VITE_USE_PROXY=false`).
-- `npm run check` — `svelte-check` type/diagnostics (currently clean: 0/0).
-- `npm run lint` — `prettier --check` + `eslint`. See caveat below.
+This list is the only place that tracks what is pending. Update it in the PR that changes it.
 
-### Non-obvious caveats
+- Phase D: separate play and pause handlers, and rotary drag.
+- Phase E: the tray as the loading surface. The track list is a temporary panel below the chassis until then.
+- Portfolio screenshot with the meter lit during playback.
 
-- **`npm run lint` reports 2 pre-existing eslint errors** in `src/lib/components/display-panel.svelte` (`@typescript-eslint/no-unused-expressions` on the bare `titleText;` / `titleBoxWidth;` lines used to register `$effect` dependencies). These are in committed app code, not a setup artifact — do not "fix" them as part of environment work. `prettier --check` passes and `npm run check` is clean.
-- **Audio requires POWER first.** Nothing plays until you click the on-screen `POWER` key. Its power-on ceremony calls `engine.unlock()` to open the `AudioContext` from a user gesture, so the first play doesn't fight the browser autoplay policy. Clicking a track before powering on does nothing.
-- **The live peak meter is driven by a real `AnalyserNode`.** The project's own success signal is the console log `[CDP-XA7ES CORS gate] <min> <max> PASS` — if `<min> <max>` are real values (not `128 128`), the analyser is receiving decoded audio and the amber meter is signal-driven. This is the canonical "it works" check (see `ai-context.md`).
-- **archive.org is an external, sometimes-flaky dependency.** The `/api/stream`, `/api/resolve`, and `/api/search` routes fetch `archive.org`, which frequently returns `302` CDN redirects (the proxy follows them) and, from datacenter IPs, **intermittent upstream `nginx` `500`s** for the same request (e.g. an open-ended `Range: bytes=0-` may alternate `206`/`500` on retries). Those 500s are archive.org's response passed through faithfully by the proxy — not a local bug. Symptoms: choppy playback, `500` entries on `/api/stream?url=…` in the console/network tab, or a meter that stalls after buffering. Prefer bounded-range checks and retries when validating the proxy, and treat occasional stream 500s as external rather than a regression. Default track IDs also drift and 404 over time (handled by skipping them).
+## How it is built
+
+SvelteKit with Svelte 5 runes and Tailwind CSS 4. One source, two builds:
+
+- **Deployed** (`npm run build`, Vercel): `src/routes/api/{resolve,search,stream}` proxy archive.org, so the browser may read the audio and the meter is real.
+- **Artifact** (`npm run build:artifact`): one HTML file in `build-artifact/`. It has no proxy, so its meter is synthesized. That fallback belongs to this build only.
+
+## The rule that matters most
+
+In the deployed build, never fake the meter. If it is flat, the audio data is blocked by CORS and the fix is in `/api/stream`, not in the CSS. While a track plays, the console prints `[CDP-XA7ES CORS gate] <min> <max> PASS`. Values stuck at `128 128` mean silence.
+
+## Conventions
+
+- Colors in OKLCH, from `src/lib/styles/tokens.css`. Dark only. Amber, never green: green reads as Technics or Pioneer.
+- Fonts: `system-ui` stacks for the silkscreen, `DSEG7 Classic` for the large digits, `Share Tech Mono` for the rest of the display.
+- File names in kebab-case, components included. Code comments in English.
+- Labels printed on the machine (`TRACK`, `PLAY`, `NO DISC`) stay in English. Any other copy is in neutral Spanish.
+- The owner is a designer with limited Svelte and server experience. When you change a server route or the audio graph, explain in the PR why the pattern works.
+
+## Things that look like bugs
+
+- Nothing plays until someone presses `POWER`. That click opens the `AudioContext`, as browsers require.
+- archive.org sometimes returns `302` or a `500` for a request that works on the next try, mostly from datacenter IPs. The proxy passes it through. Retry before you change code.
+- Default tracks disappear from archive.org over time. The queue skips them.
+
+## Done means checked
+
+- `bash scripts/check.sh` passes: format, lint, types, OKLCH colors and both builds. CI runs it on every PR.
+- If you touched audio, the CORS gate prints `PASS` with a real track.
+- If you touched the faceplate, you compared it at 1440px and 375px.
+
+Vercel deploys `main` to production, so leave merging to a person.

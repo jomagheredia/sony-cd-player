@@ -65,8 +65,8 @@
 	let titleInkWidth = $state(0);
 
 	$effect(() => {
-		titleText;
-		titleBoxWidth;
+		void titleText;
+		void titleBoxWidth;
 		if (titleEl) titleInkWidth = titleEl.scrollWidth;
 	});
 

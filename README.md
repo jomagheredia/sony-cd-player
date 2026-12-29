@@ -39,6 +39,7 @@ On the live URL, confirm:
 
 ## Docs
 
+- [`AGENTS.md`](AGENTS.md) — conventions, open work and how to check a change
 - [`cdp-xa7es-prompt.md`](cdp-xa7es-prompt.md) — design spec
 - [`docs/architecture.md`](docs/architecture.md) — structure and build strategy
 - [`docs/changelog.md`](docs/changelog.md) — build phases
