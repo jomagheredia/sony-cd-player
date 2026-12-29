@@ -1,6 +1,14 @@
 # Changelog — CDP-XA7ES
 
-Short entries after each build phase: what shipped, what's still open. Newest first.
+Short entries for each change: what shipped and why. Newest first. Open work lives in `AGENTS.md`, not here.
+
+---
+
+## 2026-12-29 — One instructions file and one check
+
+- `AGENTS.md` replaces `ai-context.md` and the old `CLAUDE.md` index. Sessions read only what the task needs.
+- Added `scripts/check.sh` and a GitHub Actions workflow: format, lint, types, OKLCH colors and both builds.
+- Fixed the two lint errors in `display-panel.svelte` by marking the effect dependencies with `void`. Behavior is the same.
 
 ---
 

@@ -1,6 +1,6 @@
 # Sony CDP-XA7ES — Component & Visual Spec
 
-Design and behavior spec for the player's UI. For file structure, build targets, server routes, and data contracts, see `architecture.md`. For conventions and process, see `ai-context.md`.
+Design and behavior spec for the player's UI. For file structure, build targets, server routes, and data contracts, see `architecture.md`. For conventions and open work, see `AGENTS.md`.
 
 ---
 
@@ -321,4 +321,4 @@ Input plus a `SEARCH` key at the bottom of the track list panel.
 
 ## Delivery
 
-Build in this order: tokens and shell → display panel → state machine (see `architecture.md`) → audio engine → **verify analyser returns non-zero data** → peak meter → track list → search → second build target. Full phase breakdown lives in `ai-context.md`.
+Everything above is built except the open work listed in `AGENTS.md`.
